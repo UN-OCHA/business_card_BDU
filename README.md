@@ -22,11 +22,12 @@ Preview, Edge or Chrome, and print shops accept it as it is.
 
 ## Languages
 
-English, French, Spanish, Russian, Chinese and Arabic. As on the 2025 printshop
+English, French, Spanish, Russian and Arabic. As on the 2025 printshop
 cards, every card carries the vertical OCHA logo with the official name of the
 office typeset below it in the card’s language. Each language uses the brand
-fonts for its script (Roboto / Roboto Slab, Noto Sans, Noto Sans SC, Almarai +
-Noto Sans Arabic).
+fonts for its script (Roboto / Roboto Slab, Noto Sans, Almarai + Noto Sans Arabic).
+There is no Chinese card, but Chinese characters typed on any card still print,
+with Noto Sans SC (loaded only when needed).
 Arabic cards are mirrored right-to-left. Phone numbers and emails always stay
 left-to-right.
 

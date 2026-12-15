@@ -39,11 +39,6 @@ export const SAMPLES = [
     units: 'Отдел координации\nОтделение в Женеве',
     office: '+41 22 917 12 34', mobile: '+41 79 123 45 67', email: 'vorontsova@un.org',
     address: 'Дворец Наций, 1211 Женева 10\nШвейцария' } },
-  { id: 'zh', lang: 'zh', data: {
-    firstName: '王', lastName: '晓明', title: '人道主义事务干事',
-    units: '协调应急司\n紧急反应支助处',
-    office: '+1 212 963 1234', mobile: '+1 917 367 5555', email: 'wang.xiaoming@un.org',
-    address: '联合国总部，纽约 NY 10017\n美国' } },
   { id: 'ar', lang: 'ar', data: {
     firstName: 'فاطمة', lastName: 'الزهراء بن علي', title: 'موظفة الشؤون الإنسانية',
     units: 'قسم التنسيق\nالمكتب القطري – الأردن',

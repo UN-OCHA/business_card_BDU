@@ -46,10 +46,9 @@ const DESCRIPTOR = {
   fr: ['Nations Unies', 'Bureau de la', 'coordination des', 'affaires', 'humanitaires'],
   es: ['Naciones Unidas', 'Oficina de', 'Coordinación de', 'Asuntos', 'Humanitarios'],
   ru: ['Управление', 'Организации', 'Объединенных', 'Наций по', 'координации', 'гуманитарных', 'вопросов'],
-  zh: ['联合国', '人道主义事务', '协调厅'],
   ar: ['الأمم المتحدة', 'مكتب تنسيق', 'الشؤون الإنسانية'],
 };
-const DESCRIPTOR_FAMILY = { en: 'roboto', fr: 'roboto', es: 'roboto', ru: 'notoSans', zh: 'notoSC', ar: 'notoArabic' };
+const DESCRIPTOR_FAMILY = { en: 'roboto', fr: 'roboto', es: 'roboto', ru: 'notoSans', ar: 'notoArabic' };
 
 const LATIN = {
   // The masters set the name with +25 tracking (0.3 pt per letter at 12 pt).
@@ -71,7 +70,7 @@ const withFamily = (styles, map) =>
   }));
 
 // Brand typography per language (brand.unocha.org → typography):
-// Russian → Noto Sans, Chinese → Noto Sans SC, Arabic → Almarai titles + Noto Sans Arabic body.
+// Russian → Noto Sans, Arabic → Almarai titles + Noto Sans Arabic body.
 // Phone numbers and emails always use Roboto so digits look the same on every card.
 export const LANGUAGES = {
   en: { id: 'en', label: 'English',  dir: 'ltr', styles: LATIN, labels: { office: 'Office', mobile: 'Mobile' } },
@@ -79,8 +78,6 @@ export const LANGUAGES = {
   es: { id: 'es', label: 'Español',  dir: 'ltr', styles: LATIN, labels: { office: 'Oficina', mobile: 'Móvil' } },
   ru: { id: 'ru', label: 'Русский',  dir: 'ltr', labels: { office: 'Тел.', mobile: 'Моб.' },
         styles: withFamily(LATIN, (k) => (k === 'contact' ? 'roboto' : 'notoSans')) },
-  zh: { id: 'zh', label: '中文',      dir: 'ltr', labels: { office: '办公室', mobile: '手机' },
-        styles: withFamily(LATIN, (k) => (k === 'contact' ? 'roboto' : 'notoSC')) },
   ar: { id: 'ar', label: 'العربية',   dir: 'rtl', labels: { office: 'المكتب', mobile: 'الجوال' },
         styles: withFamily(LATIN, (k) => (k === 'name' ? 'almarai' : k === 'contact' ? 'roboto' : 'notoArabic')) },
 };
