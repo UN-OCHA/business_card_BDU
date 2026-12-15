@@ -1,7 +1,8 @@
 # OCHA business card
 
 A small web app that makes print-ready OCHA business cards. Staff fill in their
-details, check the live preview, and download a PDF:
+details, check the live preview, choose how they will print (print it yourself or
+send to a print shop) and the size, then download a PDF:
 
 - **Avery 8371** — 10 cards on US Letter (3.5 × 2 in)
 - **Avery C32011** — 10 cards on A4 (85 × 54 mm)
@@ -31,11 +32,16 @@ left-to-right.
 
 ## Long text
 
-Text first wraps. If it still doesn’t fit, it shrinks — down to 85% at most, with a
+Text first wraps, at spaces and after a hyphen between two letters (never inside a
+number range like 8-14). If it still doesn’t fit, it shrinks — down to 85% at most, with a
 warning. Beyond that the app refuses to download and asks the user to shorten a
 line. Below 85% the smallest text would go under 5 pt.
 
 ## Embed on brand.unocha.org
+
+Live at https://un-ocha.github.io/business_card_BDU/ (GitHub Pages, from `main`).
+Inside the brand site’s embed, Download PDF opens the PDF in a new tab instead: the
+brand site’s iframe sandbox blocks downloads (see `src/app.js`).
 
 ```html
 <iframe src="https://un-ocha.github.io/business_card_BDU/" title="OCHA business card"
@@ -58,7 +64,9 @@ card in their own browser (localStorage) for convenience.
 | `src/logos.js` | Generated from the OCHA 2024 logo master set |
 
 Card measurements come from the 2025 printshop masters
-(`business_card/2025/print_card/…/UNOCHA_Business_Cards_*.ai`).
+(`business_card/2025/print_card/…/UNOCHA_Business_Cards_*.ai`), including the name’s
++25 tracking and separate section gaps for the US and International sizes. The Avery
+sheet positions match the 2025 self-print templates.
 
 ### Maintenance
 
