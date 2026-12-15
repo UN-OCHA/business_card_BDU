@@ -229,23 +229,68 @@ export function descriptorWidths(shaper) {
   }));
 }
 
-// Greedy line breaking. Breaks at spaces and after a hyphen between two letters
+// Line breaking. Breaks at spaces, and after a hyphen between two letters
 // (“Bartholomew-|Christopher”, keeping the hyphen at the line end; never inside
-// a number range like “8-14”). CJK text may break between any two ideographs
-// (there are no spaces to break at).
+// a number range like “8-14”) only when spaces alone would need more lines.
+// CJK text may break between any two ideographs (there are no spaces to break
+// at). A dash between words stays at the end of the line before it, so no
+// line starts with “–”.
+//
+// Lines are balanced, like CSS `text-wrap: balance`: we keep the number of
+// lines the wrap needs, then find the narrowest width that still fits in that
+// many lines. That avoids a lone word on the last line (“…du / Congo”) without
+// ever adding a line, so it never changes whether a card fits.
 const HYPHEN_BREAK = /(?<=\p{L}[-\u2010])(?=\p{L})/u;
-function wrap(shaper, text, style, dir, maxW) {
-  const tokens = (text.match(/[⺀-鿿豈-﫿　-〿＀-￯]|[^\s⺀-鿿豈-﫿　-〿＀-￯]+|\s+/g) || [])
-    .flatMap((t) => t.split(HYPHEN_BREAK));
-  const lines = [];
-  let cur = '';
-  for (const t of tokens) {
-    const next = cur + t;
-    if (cur.trim() && !/^\s+$/.test(t) && shaper.shape(next.trim(), style, dir).width > maxW) {
-      lines.push(cur.trim());
-      cur = t.trimStart();
-    } else cur = next;
+const CJK = '⺀-鿿豈-﫿　-〿＀-￯';
+const TOKEN = new RegExp(`[${CJK}]|[^\\s${CJK}]+|\\s+`, 'g');
+const DASH = /^[-\u2013\u2014]$/;
+
+function tokenize(text, hyphens) {
+  const raw = text.match(TOKEN) || [];
+  const tokens = [];
+  for (let i = 0; i < raw.length; i++) {
+    // "word", " ", "–" → "word –": a line may end with the dash, never start with it.
+    if (DASH.test(raw[i]) && /^\s+$/.test(tokens[tokens.length - 1] || '') && tokens.length > 1) {
+      const space = tokens.pop();
+      tokens[tokens.length - 1] += space + raw[i];
+    } else tokens.push(raw[i]);
   }
-  if (cur.trim()) lines.push(cur.trim());
+  return hyphens ? tokens.flatMap((t) => t.split(HYPHEN_BREAK)) : tokens;
+}
+
+function wrap(shaper, text, style, dir, maxW) {
+  const width = (l) => shaper.shape(l, style, dir).width;
+  const greedy = (tokens, w) => {
+    const lines = [];
+    let cur = '';
+    for (const t of tokens) {
+      const next = cur + t;
+      if (cur.trim() && !/^\s+$/.test(t) && width(next.trim()) > w) {
+        lines.push(cur.trim());
+        cur = t.trimStart();
+      } else cur = next;
+    }
+    if (cur.trim()) lines.push(cur.trim());
+    return lines;
+  };
+  const fitsIn = (tokens, w, n) => {
+    const l = greedy(tokens, w);
+    return l.length <= n && l.every((x) => width(x) <= w) ? l : null;
+  };
+
+  const withHyphens = tokenize(text, true);
+  let lines = greedy(withHyphens, maxW);
+  if (lines.length > 1) {
+    const n = lines.length;
+    const spacesOnly = tokenize(text, false);
+    const tokens = fitsIn(spacesOnly, maxW, n) ? spacesOnly : withHyphens;
+    let lo = 0, hi = maxW;
+    lines = greedy(tokens, maxW);
+    while (hi - lo > 0.25) {
+      const mid = (lo + hi) / 2;
+      const l = fitsIn(tokens, mid, n);
+      if (l) { hi = mid; lines = l; } else lo = mid;
+    }
+  }
   return lines.map((l) => shaper.shape(l, style, dir));
 }
