@@ -18,7 +18,9 @@ export class Shaper {
     this.pathCache = new Map();
   }
 
-  // Shape one span. style = { family, weight, size }. dir = 'ltr' | 'rtl'.
+  // Shape one span. style = { family, weight, size, tracking? }. dir = 'ltr' | 'rtl'.
+  // `tracking` is letter spacing in 1/1000 em, as in Illustrator: added after
+  // every glyph except the last, so it never widens the line's right edge.
   // Returns { width, glyphs: [{ family, weight, gid, x, y }] } with x/y in pt
   // relative to the span's left edge / baseline.
   shape(text, style, dir) {
@@ -35,6 +37,8 @@ export class Shaper {
         penX += this.#shapePiece(piece.text, piece.family, style, rtl, penX, glyphs);
       }
     }
+    // Drop the spacing after the last glyph (it was added inside #shapePiece).
+    if (glyphs.length && style.tracking) penX -= (style.tracking / 1000) * style.size;
     return { width: penX, glyphs };
   }
 
@@ -78,7 +82,7 @@ export class Shaper {
         x: penX + (x + p.xOffset) * scale,
         y: -p.yOffset * scale,
       });
-      x += p.xAdvance;
+      x += p.xAdvance + ((style.tracking || 0) / 1000) * this.store.upem(family);
     }
     return x * scale;
   }

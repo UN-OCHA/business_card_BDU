@@ -12,9 +12,13 @@ const MM = 72 / 25.4;
 
 export const CARD_SIZES = {
   us:   { id: 'us',   label: '3.5 × 2 in', w: 252, h: 144,
-          logo: { x: 20.48, y: 9.86, w: 45.35 }, textX: 85.9, firstBaseline: 20.25 },
+          logo: { x: 20.48, y: 9.86, w: 45.35 }, textX: 85.9, firstBaseline: 20.25,
+          gaps: { title: 12.45, units: 13.4, contact: 12.4, address: 15.0 } },
+  // The International master has a wider gap under the name and a tighter one
+  // above the phone lines than the US master (measured 15.47 and 10.48 pt).
   intl: { id: 'intl', label: '85 × 54 mm', w: 85 * MM, h: 54 * MM,
-          logo: { x: 19.66, y: 10.99, w: 45.35 }, textX: 79.6, firstBaseline: 21.25 },
+          logo: { x: 19.66, y: 10.99, w: 45.35 }, textX: 79.6, firstBaseline: 21.25,
+          gaps: { title: 15.47, units: 13.4, contact: 10.48, address: 15.0 } },
 };
 
 // Right and bottom limits: 4 mm keeps text well inside the 3 mm safe zone
@@ -26,8 +30,6 @@ const BOTTOM_LIMIT = 11.5;
 // (the 6 pt phone labels) would drop under 5 pt and stop being legible.
 export const MIN_SCALE = 0.85;
 
-// Section gaps: baseline of the previous line → first baseline of the section.
-const GAP_BEFORE = { title: 12.45, units: 13.4, contact: 12.4, address: 15.0 };
 
 // Distance from the top of the name's capitals to its first baseline (12 pt Roboto Slab).
 const CAP_TOP = 8.55;
@@ -50,7 +52,8 @@ const DESCRIPTOR = {
 const DESCRIPTOR_FAMILY = { en: 'roboto', fr: 'roboto', es: 'roboto', ru: 'notoSans', zh: 'notoSC', ar: 'notoArabic' };
 
 const LATIN = {
-  name:    { family: 'robotoSlab', weight: 700, size: 12, lh: 13 },
+  // The masters set the name with +25 tracking (0.3 pt per letter at 12 pt).
+  name:    { family: 'robotoSlab', weight: 700, size: 12, lh: 13, tracking: 25 },
   title:   { family: 'roboto', weight: 700, size: 8, lh: 9.5 },
   units:   { family: 'roboto', weight: 500, size: 7, lh: 9 },
   contact: { family: 'roboto', weight: 500, size: 8, lh: 9.5 },
@@ -58,8 +61,14 @@ const LATIN = {
   address: { family: 'roboto', weight: 500, size: 7, lh: 9 },
 };
 
+// Swapping the font drops its tracking: the value was set for Roboto Slab, and
+// letter spacing would break joined scripts such as Arabic.
 const withFamily = (styles, map) =>
-  Object.fromEntries(Object.entries(styles).map(([k, s]) => [k, { ...s, family: map(k, s) }]));
+  Object.fromEntries(Object.entries(styles).map(([k, s]) => {
+    const family = map(k, s);
+    const { tracking, ...rest } = s;
+    return [k, family === s.family ? s : { ...rest, family }];
+  }));
 
 // Brand typography per language (brand.unocha.org → typography):
 // Russian → Noto Sans, Chinese → Noto Sans SC, Arabic → Almarai titles + Noto Sans Arabic body.
@@ -131,7 +140,8 @@ function tryLayout(shaper, data, size, L, s) {
     if (y === null) { y = size.firstBaseline - (1 - s) * CAP_TOP; return; }
     // `y` sits one line-height past the last baseline; rewind, then add the gap.
     const last = lines[lines.length - 1];
-    y = last.baseline + GAP_BEFORE[section] * s;
+    // Section gaps (per card size): previous baseline → first baseline of the section.
+    y = last.baseline + size.gaps[section] * s;
   };
 
   const text = (id) => (data[id] || '').trim();
