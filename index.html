@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OCHA business card</title>
   <meta name="description" content="Make a print-ready OCHA business card for Avery sheets or a print shop, or get a digital eBusiness card.">
+  <script>
+    // Embed mode: inside an iframe (the Embed block on brand.unocha.org) or with
+    // ?embed=1. Set before the first paint so the standalone header never flashes
+    // inside the brand site, which has its own. Same rule as the Wordmark
+    // Generator. A cross-origin parent can make window.top throw.
+    (function () {
+      var framed = false;
+      try { framed = window.self !== window.top; } catch (e) { framed = true; }
+      var forced = new URLSearchParams(window.location.search).get('embed') === '1';
+      if (framed || forced) document.documentElement.classList.add('is-embed');
+      if (framed) document.documentElement.classList.add('is-framed');
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -14,6 +27,13 @@
   <script type="module" src="src/app.js"></script>
 </head>
 <body>
+<!-- Standalone only: hidden inside the brand.unocha.org embed (see the head script). -->
+<header class="app-header bc__header">
+  <img class="app-header__logo" src="assets/OCHA_logo_horizontal_blue.svg" alt="OCHA">
+  <div class="app-header__titles">
+    <h1 class="app-header__title">OCHA business card</h1>
+  </div>
+</header>
 <main class="bc">
   <nav class="mode-tabs" role="tablist" aria-label="Card type">
     <button class="mode-tab is-active" role="tab" id="tab-print" aria-controls="panel-print" aria-selected="true">
