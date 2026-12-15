@@ -5,7 +5,7 @@ import * as hb from '../vendor/harfbuzzjs/index.mjs';
 import bidiFactory from '../vendor/bidi-js/bidi.min.mjs';
 import * as PDFLib from '../vendor/pdf-lib/pdf-lib.esm.min.js';
 import { createEngine } from './engine.js';
-import { LANGUAGES, FIELDS } from './card.js';
+import { LANGUAGES, FIELDS, CARD_SIZES } from './card.js';
 import { FORMATS } from './formats.js';
 import { buildPdf, fileName } from './pdf.js';
 
@@ -45,27 +45,53 @@ for (const [id, L] of Object.entries(LANGUAGES)) {
   langSelect.add(new Option(L.label, id));
 }
 
-const formatList = $('format-list');
-const FORMAT_HINTS = {
-  'avery-8371': 'Print it yourself · 10 cards on US Letter',
-  'avery-c32011': 'Print it yourself · 10 cards on A4',
-  'pro-us': 'Send to a print shop · one card with bleed and crop marks',
-  'pro-intl': 'Send to a print shop · one card with bleed and crop marks',
+// Format choice in two steps: how it is printed (Avery sheet or print shop),
+// then the size (US or international). FORMATS holds one entry per pair.
+const methodList = $('method-list');
+const sizeList = $('size-list');
+const METHODS = {
+  sheet: { label: 'Print it yourself', hint: '10 cards on an Avery sheet' },
+  pro:   { label: 'Send to a print shop', hint: 'One card with bleed and crop marks' },
 };
-for (const [id, f] of Object.entries(FORMATS)) {
-  const label = document.createElement('label');
-  label.innerHTML = `<input type="radio" name="format" value="${id}">
-    <span><span>${f.label}</span><span class="app-hint">${FORMAT_HINTS[id]}</span></span>`;
-  formatList.append(label);
+const SIZE_LABELS = {
+  sheet: {
+    us:   { label: FORMATS['avery-8371'].label, hint: '10 cards on US Letter' },
+    intl: { label: FORMATS['avery-c32011'].label, hint: '10 cards on A4' },
+  },
+  pro: {
+    us:   { label: CARD_SIZES.us.label },
+    intl: { label: CARD_SIZES.intl.label },
+  },
+};
+const formatId = (method, size) =>
+  Object.keys(FORMATS).find((id) => FORMATS[id].kind === method && FORMATS[id].card === size);
+
+const radio = (name, value, { label, hint }) => {
+  const el = document.createElement('label');
+  el.innerHTML = `<input type="radio" name="${name}" value="${value}">
+    <span><span>${label}</span>${hint ? `<span class="app-hint">${hint}</span>` : ''}</span>`;
+  return el;
+};
+for (const [id, m] of Object.entries(METHODS)) methodList.append(radio('method', id, m));
+
+// Size labels depend on the method (sheet names vs card sizes); the chosen size is kept.
+function renderSizes(method, size) {
+  sizeList.replaceChildren(...['us', 'intl'].map((id) => radio('size', id, SIZE_LABELS[method][id])));
+  sizeList.querySelector(`input[value="${size}"]`).checked = true;
 }
 
 const state = loadState();
 langSelect.value = state.lang;
 for (const f of FIELDS) $(`f-${f.id}`).value = state.data[f.id] || '';
-formatList.querySelector(`input[value="${state.format}"]`).checked = true;
+methodList.querySelector(`input[value="${FORMATS[state.format].kind}"]`).checked = true;
+renderSizes(FORMATS[state.format].kind, FORMATS[state.format].card);
 
 $('card-form').addEventListener('input', onChange);
-formatList.addEventListener('change', onChange);
+methodList.addEventListener('change', () => {
+  renderSizes(methodList.querySelector('input:checked').value, sizeList.querySelector('input:checked').value);
+  onChange();
+});
+sizeList.addEventListener('change', onChange);
 langSelect.addEventListener('change', onChange);
 
 function readForm() {
@@ -73,7 +99,7 @@ function readForm() {
   for (const f of FIELDS) data[f.id] = $(`f-${f.id}`).value;
   return {
     lang: langSelect.value,
-    format: formatList.querySelector('input:checked').value,
+    format: formatId(methodList.querySelector('input:checked').value, sizeList.querySelector('input:checked').value),
     data,
   };
 }

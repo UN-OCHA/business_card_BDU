@@ -23,11 +23,11 @@ export const FORMATS = {
   },
   // Print shop: one card, 3 mm bleed, crop marks, CMYK.
   'pro-us': {
-    kind: 'pro', card: 'us', label: 'Print shop — 3.5 × 2 in', bleed: 3 * MM, slug: 10 * MM,
+    kind: 'pro', card: 'us', bleed: 3 * MM, slug: 10 * MM,
     colour: 'cmyk',
   },
   'pro-intl': {
-    kind: 'pro', card: 'intl', label: 'Print shop — 85 × 54 mm', bleed: 3 * MM, slug: 10 * MM,
+    kind: 'pro', card: 'intl', bleed: 3 * MM, slug: 10 * MM,
     colour: 'cmyk',
   },
 };
