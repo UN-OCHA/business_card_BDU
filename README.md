@@ -43,6 +43,9 @@ Live at https://un-ocha.github.io/business_card_BDU/ (GitHub Pages, from `main`)
 Inside the brand site’s embed, Download PDF opens the PDF in a new tab instead: the
 brand site’s iframe sandbox blocks downloads (see `src/app.js`).
 
+Inside the embed (or with `?embed=1` in the address) the page hides its own header,
+since the brand site has one. Opened on its own, it shows the OCHA header.
+
 ```html
 <iframe src="https://un-ocha.github.io/business_card_BDU/" title="OCHA business card"
         style="width:100%;height:1100px;border:0" loading="lazy"></iframe>

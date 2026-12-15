@@ -201,7 +201,8 @@ function showFit(kind, msg) {
 // It does allow popups that escape the sandbox, so when embedded we open the
 // PDF in a new tab instead, where people print or save it. Don't remove this
 // unless the embed's sandbox gains `allow-downloads`.
-const EMBEDDED = window.self !== window.top;
+// .is-framed is set by the head script in index.html (inside an iframe only, not ?embed=1).
+const EMBEDDED = document.documentElement.classList.contains('is-framed');
 
 $('download').addEventListener('click', async () => {
   if (!current || !current.card.fits) return;

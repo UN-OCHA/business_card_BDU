@@ -1,10 +1,24 @@
 /* Layout only. Every colour, button, input, tab and alert comes from the OCHA
    App Kit (vendor/ocha-app-kit.css, synced from the design system — never edit
-   it here). Sized to sit inside a brand.unocha.org embed. */
+   it here). Sized to sit inside a brand.unocha.org embed; opened on its own it
+   also shows the App Kit header. */
 
 body { margin: 0; background: var(--bg); }
+/* Reserve the scroll bar's space, so switching between a long tab and a short
+   one doesn't shift the page sideways where scroll bars take up room. */
+html { scrollbar-gutter: stable; }
 
+/* Embed mode (.is-embed, set in index.html's head): the brand site provides the
+   header and the OCHA bar, and the embed has a fixed height. */
+.is-embed body { min-height: 0; border-top: 0; }
+.is-embed .bc__header { display: none; }
+
+/* The App Kit makes body a flex column, where a box sizes to its content:
+   without width: 100% the short Digital tab shrinks .bc and re-centres it,
+   so the tabs jump sideways when you switch. Don't remove it. */
 .bc {
+  width: 100%;
+  box-sizing: border-box;
   max-width: var(--cd-max-width);
   margin: 0 auto;
   padding: var(--sp-16) var(--cd-container-padding);
