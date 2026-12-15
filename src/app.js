@@ -148,11 +148,28 @@ async function render() {
 function cardSvg(card) {
   const { w, h } = card.size;
   const l = card.logo;
+  const overSet = new Set(card.over);
   const paths = (list, fill) => list.map((d) => `<path fill="${fill}" d="${d}"/>`).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true" focusable="false">
     <g transform="translate(${l.x} ${l.y}) scale(${l.scale})">${paths(l.paths, '#009EDB')}</g>
-    ${paths(card.brand, '#009EDB')}${paths(card.ink, '#000')}
+    ${paths(card.brand, '#009EDB')}${paths(card.fits ? card.ink : card.ink.filter((d) => !overSet.has(d)), '#000')}${card.fits ? '' : limitMarks(card)}
   </svg>`;
+}
+
+// A refused card: the lines that don't fit turn red, so people can see what
+// to shorten. A line that is too wide also gets the right limit as a dashed
+// line. (No line for the bottom limit: it is measured to the baseline, so it
+// would cross the red text like a strikethrough.)
+function limitMarks(card) {
+  const { x } = card.limits;
+  const { h } = card.size;
+  // The App Kit's error colour (inline SVG, so the CSS variable applies).
+  const red = 'var(--err)';
+  const dash = 'stroke-width="0.6" stroke-dasharray="2 1.5" fill="none"';
+  const wide = card.problems.some((p) => p.kind === 'width');
+  return `<g style="stroke:${red}" ${dash}>
+    ${wide ? `<line x1="${x}" y1="0" x2="${x}" y2="${h}"/>` : ''}
+  </g>${card.over.map((d) => `<path style="fill:${red}" d="${d}"/>`).join('')}`;
 }
 
 const FIELD_NAMES = {
@@ -173,8 +190,8 @@ function reportFit(card, data) {
     download.disabled = true;
     const wide = card.problems.find((p) => p.kind === 'width');
     showFit('error', wide
-      ? `Your ${FIELD_NAMES[wide.field]} is too long for the card, even with smaller text. Please shorten it.`
-      : 'There is too much text for the card, even with smaller text. Please shorten the job title, unit or address lines.');
+      ? `Your ${FIELD_NAMES[wide.field]} is too long for the card, even with smaller text. Please shorten it. In the preview, the line in red goes past the dashed line.`
+      : 'There is too much text for the card, even with smaller text. Please shorten the job title, unit or address lines. In the preview, the lines in red don’t fit.');
     return;
   }
   download.disabled = false;
