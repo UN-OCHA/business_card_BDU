@@ -24,6 +24,11 @@ export const SAMPLES = [
     units: 'Brand and Design Unit\nCommunications Branch\nFinance and Outreach Division',
     office: '+1 967 666 99 61', email: 'email@un.org',
     address: 'Palais des Nations, 8-14 Avenue de la Paix\n1211 Geneva, Switzerland' } },
+  // Long hyphenated names break after the hyphen (issue #1).
+  { id: 'en-hyphen', lang: 'en', formats: ['avery-8371'], data: {
+    firstName: 'Maximiliano Bartholomew-Christopher', lastName: 'Montgomery-Featherstonehaugh',
+    title: 'Public Information Officer', units: 'Brand and Design Unit',
+    office: '+1 967 666 99 61', email: 'email@un.org' } },
   { id: 'fr', lang: 'fr', data: {
     firstName: 'Élodie', lastName: 'Lefèvre-Nguyễn', title: 'Chargée des affaires humanitaires',
     units: 'Section de la communication\nBureau de pays – Haïti',

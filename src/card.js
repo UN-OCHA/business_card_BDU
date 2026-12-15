@@ -232,10 +232,14 @@ export function descriptorWidths(shaper) {
   }));
 }
 
-// Greedy line breaking. Breaks at spaces; CJK text may break between any two
-// ideographs (there are no spaces to break at).
+// Greedy line breaking. Breaks at spaces and after a hyphen between two letters
+// (“Bartholomew-|Christopher”, keeping the hyphen at the line end; never inside
+// a number range like “8-14”). CJK text may break between any two ideographs
+// (there are no spaces to break at).
+const HYPHEN_BREAK = /(?<=\p{L}[-\u2010])(?=\p{L})/u;
 function wrap(shaper, text, style, dir, maxW) {
-  const tokens = text.match(/[⺀-鿿豈-﫿　-〿＀-￯]|[^\s⺀-鿿豈-﫿　-〿＀-￯]+|\s+/g) || [];
+  const tokens = (text.match(/[⺀-鿿豈-﫿　-〿＀-￯]|[^\s⺀-鿿豈-﫿　-〿＀-￯]+|\s+/g) || [])
+    .flatMap((t) => t.split(HYPHEN_BREAK));
   const lines = [];
   let cur = '';
   for (const t of tokens) {
