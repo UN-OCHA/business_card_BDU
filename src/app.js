@@ -169,24 +169,45 @@ function showFit(kind, msg) {
 }
 
 // ---- Download ---------------------------------------------------------------
+// Inside the brand.unocha.org embed, downloads are blocked: Frontify's iframe
+// sandbox has no `allow-downloads`, so a download link silently does nothing.
+// It does allow popups that escape the sandbox, so when embedded we open the
+// PDF in a new tab instead, where people print or save it. Don't remove this
+// unless the embed's sandbox gains `allow-downloads`.
+const EMBEDDED = window.self !== window.top;
+
 $('download').addEventListener('click', async () => {
   if (!current || !current.card.fits) return;
   const btn = $('download');
   btn.disabled = true;
+  // Open the tab now, while the click still counts as a user action; popup
+  // blockers refuse window.open after the PDF has been built asynchronously.
+  const tab = EMBEDDED ? window.open('', '_blank') : null;
+  if (EMBEDDED && !tab) {
+    btn.disabled = false;
+    showFit('error', 'Your browser blocked the new tab with your PDF. Allow pop-ups for this page and try again.');
+    return;
+  }
   try {
     const bytes = await buildPdf(PDFLib, current.card, current.format, {
       title: `OCHA business card — ${current.data.firstName} ${current.data.lastName}`.trim(),
     });
     const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileName(current.data, current.format, current.lang);
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    if (tab) {
+      tab.location.href = url;
+    } else {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName(current.data, current.format, current.lang);
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }
+    // Long enough for a slow tab to finish loading the PDF.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   } catch (err) {
     console.error(err);
+    tab?.close();
     showFit('error', 'The PDF could not be created. Reload the page and try again.');
   } finally {
     btn.disabled = false;
