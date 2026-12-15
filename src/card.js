@@ -48,7 +48,7 @@ const DESCRIPTOR = {
   ru: ['Управление', 'Организации', 'Объединенных', 'Наций по', 'координации', 'гуманитарных', 'вопросов'],
   ar: ['الأمم المتحدة', 'مكتب تنسيق', 'الشؤون الإنسانية'],
 };
-const DESCRIPTOR_FAMILY = { en: 'roboto', fr: 'roboto', es: 'roboto', ru: 'notoSans', ar: 'notoArabic' };
+const DESCRIPTOR_FAMILY = { en: 'roboto', fr: 'roboto', es: 'roboto', ru: 'notoSans', ar: 'almarai' };
 
 const LATIN = {
   // The masters set the name with +25 tracking (0.3 pt per letter at 12 pt).
@@ -70,7 +70,7 @@ const withFamily = (styles, map) =>
   }));
 
 // Brand typography per language (brand.unocha.org → typography):
-// Russian → Noto Sans, Arabic → Almarai titles + Noto Sans Arabic body.
+// Russian → Noto Sans, Arabic → Almarai (Bold for name and title, Regular for the rest).
 // Phone numbers and emails always use Roboto so digits look the same on every card.
 export const LANGUAGES = {
   en: { id: 'en', label: 'English',  dir: 'ltr', styles: LATIN, labels: { office: 'Office', mobile: 'Mobile' } },
@@ -79,7 +79,7 @@ export const LANGUAGES = {
   ru: { id: 'ru', label: 'Русский',  dir: 'ltr', labels: { office: 'Тел.', mobile: 'Моб.' },
         styles: withFamily(LATIN, (k) => (k === 'contact' ? 'roboto' : 'notoSans')) },
   ar: { id: 'ar', label: 'العربية',   dir: 'rtl', labels: { office: 'المكتب', mobile: 'الجوال' },
-        styles: withFamily(LATIN, (k) => (k === 'name' ? 'almarai' : k === 'contact' ? 'roboto' : 'notoArabic')) },
+        styles: withFamily(LATIN, (k) => (k === 'contact' ? 'roboto' : 'almarai')) },
 };
 
 export function familiesForLanguage(lang) {
