@@ -125,7 +125,9 @@ async function render() {
   $('f-units').dir = $('f-address').dir = $('f-firstName').dir = $('f-lastName').dir = $('f-title').dir =
     LANGUAGES[s.lang].dir;
 
-  if (s.lang === 'zh' || /[⺀-鿿]/.test(Object.values(s.data).join(''))) {
+  // No Chinese card (removed 15 Dec 2026), but Chinese characters typed on any
+  // card still print, with the Noto Sans SC fallback font.
+  if (/[⺀-鿿]/.test(Object.values(s.data).join(''))) {
     showFit('status', 'Loading Chinese font…');
   }
   let card;
@@ -247,7 +249,9 @@ function loadState() {
   const fallback = { lang: 'en', format: 'avery-8371', data: {} };
   try {
     const s = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (s && LANGUAGES[s.lang] && FORMATS[s.format]) return s;
+    // A language that was removed (Chinese, Dec 2026) falls back to English
+    // without losing what the person typed.
+    if (s && FORMATS[s.format]) return { ...s, data: s.data || {}, lang: LANGUAGES[s.lang] ? s.lang : 'en' };
   } catch { /* storage blocked or empty */ }
   return fallback;
 }
