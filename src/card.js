@@ -100,7 +100,7 @@ export const FIELDS = [
   { id: 'address',   section: 'address', multiline: true },
 ];
 
-// Lay out a card. Returns { scale, fits, problems[], shrinkCause, ink: d, logo } where `ink`
+// Lay out a card. Returns { scale, fits, problems[], shrinkCause, ink: d, over, limits, logo } where `ink`
 // is one SVG path (card space) for all text, and `logo` is placement info.
 export function layoutCard(shaper, data, sizeId, lang) {
   const size = CARD_SIZES[sizeId];
@@ -195,15 +195,22 @@ function tryLayout(shaper, data, size, L, s) {
   if (lastBaseline > size.h - BOTTOM_LIMIT) problems.push({ kind: 'height' });
 
   // Text → one outline per glyph (see Shaper.toPaths for why they stay separate).
+  // `over` collects the outlines of lines that cross the text area's right or
+  // bottom limit, so the preview can show people what to shorten.
   const ink = [];
+  const over = [];
   for (const ln of lines) {
+    const target = ln.width > maxW + 0.01 || ln.baseline > size.h - BOTTOM_LIMIT ? [ink, over] : [ink];
+    const add = (paths) => target.forEach((t) => t.push(...paths));
     let x = rtl ? size.w - size.textX : size.textX;
     for (const sp of ln.spans) {
       const w = sp.shaped.width;
-      if (rtl) { x -= w; ink.push(...shaper.toPaths(sp.shaped, x, ln.baseline)); x -= sp.gap || 0; }
-      else { ink.push(...shaper.toPaths(sp.shaped, x, ln.baseline)); x += w + (sp.gap || 0); }
+      if (rtl) { x -= w; add(shaper.toPaths(sp.shaped, x, ln.baseline)); x -= sp.gap || 0; }
+      else { add(shaper.toPaths(sp.shaped, x, ln.baseline)); x += w + (sp.gap || 0); }
     }
   }
+  // The text area's right edge (left on RTL cards), for the preview.
+  const limits = { x: rtl ? RIGHT_MARGIN : size.w - RIGHT_MARGIN };
 
   // Logo block: vertical logo + office name, mirrored to the right on RTL cards.
   const lw = size.logo.w;
@@ -218,7 +225,7 @@ function tryLayout(shaper, data, size, L, s) {
   });
 
   const fits = !problems.some((p) => p.kind === 'width' || p.kind === 'height');
-  return { scale: s, fits, problems, ink, brand, logo, size };
+  return { scale: s, fits, problems, ink, over, limits, brand, logo, size };
 }
 
 // Widest office-name line per language, for the tests (must stay near the logo width).
