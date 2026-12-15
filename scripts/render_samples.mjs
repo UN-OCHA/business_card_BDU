@@ -29,6 +29,6 @@ for (const s of SAMPLES) {
     const bytes = await buildPdf(PDFLib, card, fid, { title: s.id });
     const name = `${s.id}__${fileName(s.data, fid, s.lang)}`;
     await writeFile(out + name, bytes);
-    console.log(`${name.padEnd(80)} scale=${card.scale.toFixed(2)} fits=${card.fits} problems=${JSON.stringify(card.problems)} ${Date.now() - t0}ms`);
+    console.log(`${name.padEnd(80)} scale=${card.scale.toFixed(2)} fits=${card.fits} shrink=${card.shrinkCause} problems=${JSON.stringify(card.problems)} ${Date.now() - t0}ms`);
   }
 }

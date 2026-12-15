@@ -17,6 +17,13 @@ export const SAMPLES = [
     units: 'Coordination Response Division\nEmergency Response Support Branch\nHumanitarian Access Unit\nField Operations Team',
     office: '+41 22 917 12 34', mobile: '+41 79 123 45 67', email: 'maria.fernanda.delacruz-villanueva@un.org',
     address: 'Palais des Nations, 8-14 Avenue de la Paix\n1211 Geneva 10, Switzerland\nSocial: @ocha_maria' } },
+  // Shrinks because of the number of lines, not one long line (issue #2).
+  { id: 'en-shrink', lang: 'en', formats: ['avery-8371'], data: {
+    firstName: 'Francisco Javier', lastName: 'Cueto Avellaneda',
+    title: 'Senior Humanitarian Affairs Officer and Deputy Head of the Coordination and Information Management Section',
+    units: 'Brand and Design Unit\nCommunications Branch\nFinance and Outreach Division',
+    office: '+1 967 666 99 61', email: 'email@un.org',
+    address: 'Palais des Nations, 8-14 Avenue de la Paix\n1211 Geneva, Switzerland' } },
   { id: 'fr', lang: 'fr', data: {
     firstName: 'Élodie', lastName: 'Lefèvre-Nguyễn', title: 'Chargée des affaires humanitaires',
     units: 'Section de la communication\nBureau de pays – Haïti',
