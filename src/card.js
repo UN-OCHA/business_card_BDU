@@ -94,17 +94,24 @@ export const FIELDS = [
   { id: 'address',   section: 'address', multiline: true },
 ];
 
-// Lay out a card. Returns { scale, fits, problems[], ink: d, logo } where `ink`
+// Lay out a card. Returns { scale, fits, problems[], shrinkCause, ink: d, logo } where `ink`
 // is one SVG path (card space) for all text, and `logo` is placement info.
 export function layoutCard(shaper, data, sizeId, lang) {
   const size = CARD_SIZES[sizeId];
   const L = LANGUAGES[lang];
   let result;
+  let shrinkCause = null;
   for (let s = 1; s >= MIN_SCALE - 1e-9; s = Math.round((s - 0.01) * 100) / 100) {
     result = tryLayout(shaper, data, size, L, s);
+    // Why the full-size card didn't fit: a line too wide, too many lines, or both.
+    // The app uses it to tell people what to change to print at full size.
+    if (s === 1 && !result.fits) {
+      const kinds = new Set(result.problems.map((p) => p.kind));
+      shrinkCause = kinds.has('width') && kinds.has('height') ? 'both' : kinds.has('height') ? 'height' : 'width';
+    }
     if (result.fits) break;
   }
-  return result;
+  return { ...result, shrinkCause };
 }
 
 function tryLayout(shaper, data, size, L, s) {

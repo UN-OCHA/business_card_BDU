@@ -154,7 +154,8 @@ function reportFit(card, data) {
     showFit('warning', `Some characters in the ${FIELD_NAMES[missing.field]} can’t be printed with the OCHA fonts. Check the preview.`);
   } else if (card.scale < 1) {
     const pct = Math.round(card.scale * 100);
-    showFit('warning', `The text was reduced to ${pct}% to fit. It is still readable, but shortening a line will print it at full size.`);
+    const fix = { width: 'shortening a line', height: 'removing a line', both: 'shortening the text' }[card.shrinkCause];
+    showFit('warning', `The text was reduced to ${pct}% to fit. It is still readable, but ${fix} will print it at full size.`);
   } else {
     showFit('status', 'Your card fits. Ready to download.');
   }
